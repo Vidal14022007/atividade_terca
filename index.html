@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Guia AI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ============================================================
+   SEÇÃO 1 — VARIÁVEIS E RESET
+============================================================ */
+:root {
+  --verde:        #0F4C35;
+  --verde2:       #1A6B4A;
+  --verde3:       #25A070;
+  --verde-bg:     #E8F5EF;
+  --vermelho:     #C0392B;
+  --verm-bg:      #FDECEA;
+  --amber:        #B45309;
+  --amber-bg:     #FEF3DC;
+  --bg:           #F2F0EB;
+  --surface:      #FAFAF8;
+  --white:        #FFFFFF;
+  --ink:          #1C1A17;
+  --ink2:         #6B6560;
+  --ink3:         #B0AAA4;
+  --border:       rgba(28,26,23,0.08);
+  --border2:      rgba(28,26,23,0.15);
+  --shadow-sm:    0 1px 3px rgba(28,26,23,0.08), 0 1px 2px rgba(28,26,23,0.04);
+  --shadow:       0 4px 16px rgba(28,26,23,0.10);
+  --r:            16px;
+  --r-sm:         10px;
+  --mono:         'DM Mono', monospace;
+  --sans:         'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* ============================================================
+   SEÇÃO 2 — CONTAINER / SHELL
+============================================================ */
+.shell {
+  width: 100%;
+  max-width: 420px;
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   SEÇÃO 3 — HEADER
+============================================================ */
+.header {
+  background: var(--verde);
+  padding: 20px 20px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -30px; left: -10px; right: -10px;
+  height: 60px;
+  background: var(--bg);
+  border-radius: 50% 50% 0 0 / 60px 60px 0 0;
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  backdrop-filter: blur(8px);
+}
+.brand-name { font-size: 19px; font-weight: 600; color: #fff; letter-spacing: -0.4px; }
+.brand-tag  { font-size: 10px; color: rgba(255,255,255,0.5); font-family: var(--mono); }
+.header-pill {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: rgba(255,255,255,0.8);
+}
+.header-greeting { color: rgba(255,255,255,0.6); font-size: 13px; margin-bottom: 4px; }
+.header-name { color: #fff; font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+
+/* ============================================================
+   SEÇÃO 4 — CARDS DE RESUMO (DASHBOARD)
+============================================================ */
+.cards {
+  padding: 0 16px;
+  margin-top: -8px;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.card-full { grid-column: 1 / -1; }
+.card-top  { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.card-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--ink3);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.card-badge {
+  font-size: 10px;
+  font-family: var(--mono);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+.badge-green { background: var(--verde-bg); color: var(--verde2); }
+.badge-red   { background: var(--verm-bg);  color: var(--vermelho); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.card-value { font-size: 24px; font-weight: 600; letter-spacing: -0.5px; line-height: 1; }
+.card-sub   { font-size: 11px; color: var(--ink3); margin-top: 4px; font-family: var(--mono); }
+.color-green { color: var(--verde2); }
+.color-red   { color: var(--vermelho); }
+.color-ink   { color: var(--ink); }
+
+/* Card saldo (full width) */
+.saldo-inner { display: flex; align-items: center; gap: 14px; }
+.saldo-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+.saldo-text { flex: 1; }
+.saldo-value { font-size: 28px; font-weight: 600; letter-spacing: -0.8px; transition: color 0.3s; }
+.saldo-label { font-size: 11px; color: var(--ink3); font-family: var(--mono); margin-top: 2px; }
+
+/* ============================================================
+   SEÇÃO 5 — ALERTA EDUCATIVO
+============================================================ */
+.alerta {
+  margin: 14px 16px 0;
+  background: var(--amber-bg);
+  border: 1px solid rgba(180,83,9,0.2);
+  border-radius: var(--r-sm);
+  padding: 11px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--amber);
+  font-family: var(--mono);
+  line-height: 1.55;
+}
+.alerta span:first-child { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+/* ============================================================
+   SEÇÃO 6 — SEÇÕES E TÍTULOS
+============================================================ */
+.section { padding: 18px 16px 0; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--mono);
+  color: var(--ink2);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.section-count {
+  font-size: 11px;
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--ink3);
+  padding: 2px 9px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+}
+
+/* ============================================================
+   SEÇÃO 7 — FORMULÁRIO
+============================================================ */
+.form-group { margin-bottom: 11px; }
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--ink2);
+  margin-bottom: 5px;
+  letter-spacing: 0.2px;
+}
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r-sm);
+  background: var(--white);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--verde3);
+  box-shadow: 0 0 0 3px rgba(37,160,112,0.12);
+}
+.form-group input::placeholder { color: var(--ink3); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ============================================================
+   SEÇÃO 8 — BOTÕES
+============================================================ */
+.btn-primary {
+  width: 100%;
+  background: var(--verde);
+  color: #fff;
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--sans);
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background 0.2s, transform 0.1s;
+  letter-spacing: -0.2px;
+}
+.btn-primary:hover  { background: var(--verde2); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-export {
+  width: 100%;
+  background: transparent;
+  color: var(--verde2);
+  border: 1.5px solid rgba(15,76,53,0.25);
+  border-radius: var(--r-sm);
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--mono);
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.2s, border-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.btn-export:hover { background: var(--verde-bg); border-color: var(--verde3); }
+
+/* ============================================================
+   SEÇÃO 9 — HISTÓRICO DE LANÇAMENTOS
+============================================================ */
+.lista { display: flex; flex-direction: column; gap: 8px; padding-bottom: 32px; }
+
+.item {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 12px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  box-shadow: var(--shadow-sm);
+  animation: slideIn 0.25s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.item-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.item-body { flex: 1; min-width: 0; }
+.item-desc {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.item-meta {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.item-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.item-value {
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+.btn-del {
+  width: 26px; height: 26px;
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--ink3);
+  font-size: 13px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+.btn-del:hover { color: var(--vermelho); background: var(--verm-bg); border-color: rgba(192,57,43,0.2); }
+
+/* Estado vazio */
+.empty {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--ink3);
+  font-size: 12px;
+  font-family: var(--mono);
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--r);
+  background: var(--white);
+  line-height: 1.7;
+}
+.empty-emoji { font-size: 30px; margin-bottom: 10px; display: block; }
+
+/* ============================================================
+   SEÇÃO 10 — RESPONSIVIDADE DESKTOP
+   Em telas grandes, o app fica centralizado como num celular.
+============================================================ */
+@media (min-width: 600px) {
+  body { background: #E8E6E0; align-items: stretch; padding: 32px 0; }
+  .shell {
+    min-height: auto;
+    border-radius: 36px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(28,26,23,0.18), 0 0 0 1px rgba(28,26,23,0.06);
+    margin: 0 auto;
+  }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- =====================================================
+       SEÇÃO 3: HEADER
+  ===================================================== -->
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <div class="brand-name">Guia AI</div>
+          <div class="brand-tag">proteção financeira</div>
+        </div>
+      </div>
+      <div class="header-pill" id="pill-status">● monitorando</div>
+    </div>
+    <div class="header-greeting">Bem-vindo(a),</div>
+    <div class="header-name">Familiar Responsável</div>
+  </header>
+
+  <!-- =====================================================
+       SEÇÃO 4: DASHBOARD
+  ===================================================== -->
+  <div class="cards">
+    <div class="card">
+      <div class="card-top">
+        <div class="card-label">Entradas</div>
+        <div class="card-badge badge-green">mês</div>
+      </div>
+      <div class="card-value color-green" id="total-receitas">R$ 0</div>
+      <div class="card-sub" id="count-receitas">0 lançamentos</div>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <div class="card-label">Saídas</div>
+        <div class="card-badge badge-red">mês</div>
+      </div>
+      <div class="card-value color-red" id="total-despesas">R$ 0</div>
+      <div class="card-sub" id="count-despesas">0 suspeitas</div>
+    </div>
+    <div class="card card-full">
+      <div class="card-label" style="margin-bottom:12px;">Saldo protegido</div>
+      <div class="saldo-inner">
+        <div class="saldo-icon" id="saldo-icon" style="background:var(--verde-bg);">🛡️</div>
+        <div class="saldo-text">
+          <div class="saldo-value color-green" id="saldo">R$ 0,00</div>
+          <div class="saldo-label">resultado líquido do período</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       SEÇÃO 5: ALERTA EDUCATIVO
+  ===================================================== -->
+  <div class="alerta">
+    <span>⚠️</span>
+    <span>Registre movimentações do seu familiar. Valores <strong>negativos</strong> indicam saídas suspeitas ou golpes detectados.</span>
+  </div>
+
+  <!-- =====================================================
+       SEÇÃO 7: FORMULÁRIO DE LANÇAMENTO
+  ===================================================== -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Novo lançamento</div>
+    </div>
+
+    <div class="form-group">
+      <label>Descrição da movimentação</label>
+      <input type="text" id="descricao" placeholder="Ex: Pix para número desconhecido"/>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Valor (R$) — use − para saídas</label>
+        <input type="number" id="valor" placeholder="-350 ou 1800" step="0.01"/>
+      </div>
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="data"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Categoria</label>
+      <select id="categoria">
+        <option value="Golpe / Fraude">🚨 Golpe / Fraude detectada</option>
+        <option value="Pix Suspeito">📱 Pix para desconhecido</option>
+        <option value="Compra Online Suspeita">🛒 Compra online suspeita</option>
+        <option value="Saque Incomum">🏧 Saque em valor incomum</option>
+        <option value="Telefonema Golpe">📞 Golpe por telefone / WhatsApp</option>
+        <option value="Aposentadoria / Pensão">✅ Aposentadoria / Pensão recebida</option>
+        <option value="Gasto Regular">🏠 Gasto regular do dia a dia</option>
+        <option value="Outros">📋 Outros</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" onclick="adicionarLancamento()">
+      + Registrar movimentação
+    </button>
+    <button class="btn-export" onclick="exportarCSV()">
+      ⬇ Exportar relatório (.CSV — abre no Excel)
+    </button>
+  </div>
+
+  <!-- =====================================================
+       SEÇÃO 9: HISTÓRICO
+  ===================================================== -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">Histórico</div>
+      <div class="section-count" id="count-total">0 registros</div>
+    </div>
+    <div class="lista" id="lista">
+      <!-- Lançamentos injetados pelo JavaScript -->
+    </div>
+  </div>
+
+</div><!-- fim .shell -->
+
+<!-- ============================================================
+     SEÇÃO JS — LÓGICA DO APLICATIVO
+     Organizada em funções com comentários didáticos.
+============================================================ -->
+<script>
+
+// ── 1. INICIALIZAÇÃO ─────────────────────────────────────────
+// Roda assim que a página carrega.
+document.addEventListener('DOMContentLoaded', () => {
+  // Preenche a data de hoje automaticamente
+  document.getElementById('data').value = new Date().toISOString().split('T')[0];
+  renderizar();
+});
+
+// ── 2. PERSISTÊNCIA — localStorage ───────────────────────────
+// localStorage salva dados no navegador indefinidamente.
+// JSON.stringify converte array → texto; JSON.parse faz o inverso.
+function carregar() {
+  return JSON.parse(localStorage.getItem('guiaai_v2') || '[]');
+}
+function salvar(lista) {
+  localStorage.setItem('guiaai_v2', JSON.stringify(lista));
+}
+
+// ── 3. ADICIONAR LANÇAMENTO ──────────────────────────────────
+function adicionarLancamento() {
+  const desc = document.getElementById('descricao').value.trim();
+  const val  = parseFloat(document.getElementById('valor').value);
+  const data = document.getElementById('data').value;
+  const cat  = document.getElementById('categoria').value;
+
+  if (!desc || isNaN(val) || !data) {
+    alert('Preencha todos os campos antes de registrar.');
+    return;
+  }
+
+  const lista = carregar();
+  lista.unshift({ id: Date.now(), desc, val, data, cat });
+  salvar(lista);
+
+  document.getElementById('descricao').value = '';
+  document.getElementById('valor').value = '';
+  renderizar();
+}
+
+// ── 4. EXCLUIR LANÇAMENTO ────────────────────────────────────
+function excluir(id) {
+  salvar(carregar().filter(l => l.id !== id));
+  renderizar();
+}
+
+// ── 5. FORMATAÇÕES ───────────────────────────────────────────
+function fmtData(iso) {
+  const [a, m, d] = iso.split('-');
+  return `${d}/${m}/${a}`;
+}
+function fmtMoeda(v) {
+  return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+// ── 6. ÍCONE POR CATEGORIA ───────────────────────────────────
+function icone(cat) {
+  const mapa = {
+    'Golpe / Fraude':           '🚨',
+    'Pix Suspeito':             '📱',
+    'Compra Online Suspeita':   '🛒',
+    'Saque Incomum':            '🏧',
+    'Telefonema Golpe':         '📞',
+    'Aposentadoria / Pensão':   '✅',
+    'Gasto Regular':            '🏠',
+  };
+  return mapa[cat] || '📋';
+}
+
+// ── 7. RENDERIZAR (atualiza toda a tela) ─────────────────────
+function renderizar() {
+  const lista = carregar();
+
+  // Calcula totais
+  const receitas  = lista.filter(l => l.val > 0);
+  const despesas  = lista.filter(l => l.val < 0);
+  const totRec    = receitas.reduce((s, l) => s + l.val, 0);
+  const totDesp   = despesas.reduce((s, l) => s + l.val, 0);
+  const saldo     = totRec + totDesp;
+
+  // Atualiza cards
+  document.getElementById('total-receitas').textContent = fmtMoeda(totRec);
+  document.getElementById('total-despesas').textContent = fmtMoeda(Math.abs(totDesp));
+  document.getElementById('count-receitas').textContent = `${receitas.length} lançamento${receitas.length !== 1 ? 's' : ''}`;
+  document.getElementById('count-despesas').textContent = `${despesas.length} suspeita${despesas.length !== 1 ? 's' : ''}`;
+  document.getElementById('count-total').textContent    = `${lista.length} registro${lista.length !== 1 ? 's' : ''}`;
+
+  // Saldo com cor dinâmica
+  const elSaldo = document.getElementById('saldo');
+  const elIcon  = document.getElementById('saldo-icon');
+  elSaldo.textContent = fmtMoeda(saldo);
+
+  if (saldo > 0) {
+    elSaldo.className = 'saldo-value color-green';
+    elIcon.textContent = '🛡️';
+    elIcon.style.background = 'var(--verde-bg)';
+  } else if (saldo < 0) {
+    elSaldo.className = 'saldo-value color-red';
+    elIcon.textContent = '🚨';
+    elIcon.style.background = 'var(--verm-bg)';
+  } else {
+    elSaldo.className = 'saldo-value color-ink';
+    elIcon.textContent = '⚖️';
+    elIcon.style.background = 'var(--bg)';
+  }
+
+  // Renderiza a lista
+  const container = document.getElementById('lista');
+  if (lista.length === 0) {
+    container.innerHTML = `
+      <div class="empty">
+        <span class="empty-emoji">📋</span>
+        Nenhuma movimentação registrada.<br>
+        Use o formulário acima para começar.
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = lista.map(l => {
+    const neg    = l.val < 0;
+    const corVal = neg ? 'var(--vermelho)' : 'var(--verde2)';
+    const bgIco  = neg ? 'var(--verm-bg)'  : 'var(--verde-bg)';
+    const sinal  = neg ? '' : '+';
+    return `
+      <div class="item">
+        <div class="item-icon" style="background:${bgIco};">${icone(l.cat)}</div>
+        <div class="item-body">
+          <div class="item-desc">${l.desc}</div>
+          <div class="item-meta">${fmtData(l.data)} · ${l.cat}</div>
+        </div>
+        <div class="item-right">
+          <div class="item-value" style="color:${corVal};">${sinal}${fmtMoeda(l.val)}</div>
+          <button class="btn-del" onclick="excluir(${l.id})" title="Excluir">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── 8. EXPORTAR CSV ──────────────────────────────────────────
+// Gera arquivo .CSV compatível com Excel (separador ; + BOM UTF-8).
+function exportarCSV() {
+  const lista = carregar();
+  if (!lista.length) { alert('Nenhum lançamento para exportar.'); return; }
+
+  const cab   = ['Data', 'Descrição', 'Categoria', 'Valor (R$)', 'Tipo'];
+  const linhas = lista.map(l => [
+    fmtData(l.data),
+    `"${l.desc}"`,
+    l.cat,
+    l.val.toFixed(2).replace('.', ','),
+    l.val >= 0 ? 'Entrada' : 'Saída suspeita'
+  ]);
+
+  const csv  = [cab, ...linhas].map(r => r.join(';')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `guia_ai_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+</script>
+</body>
+</html>
